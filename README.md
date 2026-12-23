@@ -20,7 +20,8 @@ Referral: https://make.fun/r/01tnmm85
 python3 main.py
 ```
 
-Prints the recipe text.
+Writes the recipe to `entry.txt` in `MAKEFUN_OUTPUT_DIR`,
+`OUTPUT_DIR`, or `/output`, and prints it.
 
 ---
 
