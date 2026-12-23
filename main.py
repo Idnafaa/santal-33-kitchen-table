@@ -4,7 +4,12 @@ The formula is sandalwood-led: creamy woods carry the blend, cardamom
 adds warm spice on top, iris and violet soften the middle, and ambrox,
 leather, papyrus (cypriol) and cedar give the dry, soft-leather base.
 Amounts are grams for one 100g batch and sum to exactly 100.0.
+Running this writes the recipe to entry.txt in the output folder
+(MAKEFUN_OUTPUT_DIR, else OUTPUT_DIR, else /output) and prints it.
 """
+
+import os
+from pathlib import Path
 
 TITLE = "Santal 33 at the Kitchen Table (100g batch)"
 GEAR = "You need a 0.1g scale, a clean glass bottle, and:"
@@ -58,8 +63,23 @@ def render_recipe():
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
+def output_dir():
+    """Where the harness expects entry.txt, with local fallbacks."""
+    for var in ("MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"):
+        if os.environ.get(var):
+            return Path(os.environ[var])
+    return Path("/output")
+
+
+def main():
     assert abs(total_grams() - 100.0) < 1e-9, total_grams()
     recipe = render_recipe()
-    assert len(recipe) <= 1000, len(recipe)
+    assert 1 <= len(recipe) <= 1000, len(recipe)
+    folder = output_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "entry.txt").write_text(recipe, encoding="utf-8")
     print(recipe)
+
+
+if __name__ == "__main__":
+    main()
